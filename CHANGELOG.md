@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.8 — unreleased
+## 0.3.8 — 2026-12-07
 
 ### Changed
 - The output of a job's last run is kept on disk (`logs/<id>.output.json`, mode 0600) and
