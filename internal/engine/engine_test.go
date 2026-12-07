@@ -2,6 +2,8 @@ package engine
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -282,5 +284,29 @@ func TestOutputAndPhaseFollowTheRun(t *testing.T) {
 	}
 	if Log(context.Background(), "outside a run"); len(e.Output("j")) != 2 {
 		t.Fatal("a log call outside a run must not reach a job")
+	}
+}
+
+// A system restore ends with "reboot to finish": the output of that run
+// must survive the restart of the daemon, and go with the job.
+func TestOutputOfTheLastRunSurvivesARestart(t *testing.T) {
+	r := &fakeRunner{result: model.Result{Success: true, Code: model.CodeCompleted, Message: "done"}}
+	e, st := newEngine(t, r)
+	_ = e.Put(&model.Job{ID: "j", Name: "j", Kind: model.KindBackup, Enabled: true, Passphrase: "pw",
+		Target: model.Target{Type: model.TargetLocal, Path: "/media/x"}, Schedule: model.Schedule{Type: model.ScheduleManual}})
+	e.Run("j")
+	e2, err := New(st, map[string]Runner{model.KindBackup: r})
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := e2.Output("j")
+	if len(out) != 2 || out[0].Text != "tool line" || out[1].Text != "result: completed — done" {
+		t.Fatalf("output after a restart = %+v", out)
+	}
+	if err := e2.Delete("j"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(st.Base(), "logs", "j.output.json")); !os.IsNotExist(err) {
+		t.Fatalf("output file after delete: %v", err)
 	}
 }

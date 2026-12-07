@@ -121,6 +121,11 @@ func New(st *store.Store, runners map[string]Runner) (*Engine, error) {
 			log.Printf("[zbackup] history of %s: %v", j.ID, err)
 		}
 		e.logs[j.ID] = logs
+		var out []OutputLine
+		if err := st.LoadOutput(j.ID, &out); err != nil {
+			log.Printf("[zbackup] output of %s: %v", j.ID, err)
+		}
+		e.output[j.ID] = out
 		e.rescheduleLocked(j)
 	}
 	log.Printf("[zbackup] loaded %d jobs", len(jobs))
@@ -431,9 +436,13 @@ func (e *Engine) Execute(id string, op Operation) {
 		cur.LastResult = &result
 		e.rescheduleLocked(cur)
 	}
+	out := append([]OutputLine(nil), e.output[id]...)
 	e.mu.Unlock()
 	if !still {
 		return // deleted while running: nothing to write back
+	}
+	if err := e.store.SaveOutput(id, out); err != nil {
+		log.Printf("[zbackup] output of %s: %v", id, err)
 	}
 	e.record(id, result, duration)
 	e.notify(&snapshot, result, duration)

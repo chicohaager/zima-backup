@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <title data-i18n="app.title">Sync &amp; Backup</title>
-  <link rel="stylesheet" href="styles.css?v=0.3.7">
+  <link rel="stylesheet" href="styles.css?v=0.3.8">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head>
 <body>
@@ -523,7 +523,7 @@
 <div id="confirmModal" class="modal-overlay" hidden>
   <div class="modal sm" role="dialog" aria-modal="true">
     <h3 id="confirmTitle"></h3>
-    <div class="body"><p id="confirmText"></p></div>
+    <div class="body"><p id="confirmText"></p><div id="confirmExtra" hidden><p id="confirmExtraText"></p><div class="key-row"><code id="confirmCode"></code><button id="confirmCopyBtn" class="sm" type="button" data-i18n="field.copy">Copy</button></div></div></div>
     <div class="foot">
       <button id="confirmCancelBtn" data-i18n="common.cancel">Cancel</button>
       <button id="confirmOkBtn" class="danger"></button>
@@ -560,8 +560,8 @@
   </div>
 </div>
 
-<script src="wordlist.js?v=0.3.7"></script>
-<script src="i18n.js?v=0.3.7"></script>
-<script src="app.js?v=0.3.7"></script>
+<script src="wordlist.js?v=0.3.8"></script>
+<script src="i18n.js?v=0.3.8"></script>
+<script src="app.js?v=0.3.8"></script>
 </body>
 </html>

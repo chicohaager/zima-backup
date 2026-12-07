@@ -404,7 +404,7 @@ async function onJobAction(ev) {
         confirmDialog(t('confirm.deleteTitle'), t('confirm.deleteText', { name: job.name }), t('act.delete'), async () => {
           await api(`/jobs/${job.id}`, { method: 'DELETE' });
           await loadJobs();
-        });
+        }, forgetHint(job));
         return;
       default: return;
     }
@@ -1383,9 +1383,28 @@ async function runFromPreview() {
 
 /* ---------- dialogs ---------- */
 
-function confirmDialog(title, text, okLabel, onOk) {
+// forgetHint: a deleted restic job leaves its snapshots in the repository.
+// The command that removes them later — restic needs a policy flag, a plain
+// `forget --tag … --prune` refuses with "no policy was specified".
+function forgetHint(job) {
+  if (job.kind !== 'backup' && job.kind !== 'system') return null;
+  const q = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
+  const repo = job.target?.type === 'local' && job.target.path ? q(job.target.path) : '<repository>';
+  return {
+    text: t('confirm.deleteForget'),
+    code: `sudo RESTIC_PASSWORD='<passphrase>' /usr/libexec/zbackup/restic -r ${repo} forget --tag zbackup:${job.id} --unsafe-allow-remove-all --prune`,
+  };
+}
+
+function confirmDialog(title, text, okLabel, onOk, extra) {
   $('#confirmTitle').textContent = title;
   $('#confirmText').textContent = text;
+  $('#confirmExtra').hidden = !extra;
+  if (extra) {
+    $('#confirmExtraText').textContent = extra.text;
+    $('#confirmCode').textContent = extra.code;
+    $('#confirmCopyBtn').onclick = () => navigator.clipboard?.writeText(extra.code).catch(() => {});
+  }
   const ok = $('#confirmOkBtn');
   ok.textContent = okLabel;
   ok.onclick = async () => {

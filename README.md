@@ -179,6 +179,9 @@ Upgrade: `sudo zpkg remove zbackup && sudo zpkg install /tmp/zbackup.raw`
 — jobs, secrets and history under `/DATA/AppData/zbackup` are kept.
 `zpkg install --force` over a running module leaves the old daemon running
 until `sudo systemctl restart zbackup` (measured on 1.8.0).
+After `zpkg install` systemd reports `NeedDaemonReload=yes` for the unit
+(measured on ZimaOS 1.8.1) and warns on every `systemctl` call for it;
+`sudo systemctl daemon-reload` clears that without restarting the daemon.
 
 The Lintux installer (`install.sh` in
 [lintux-modkit](https://github.com/chicohaager/lintux-modkit)) installs and

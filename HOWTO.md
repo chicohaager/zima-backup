@@ -67,7 +67,9 @@ a light and a dark theme (moon/sun icon top right).
 
 **Upgrade:** `sudo zpkg remove zbackup && sudo zpkg install /tmp/zbackup.raw`.
 Jobs, history and keys live in `/DATA/AppData/zbackup/` and survive a
-remove/install and a reboot.
+remove/install and a reboot. After `zpkg install` systemd reports `NeedDaemonReload=yes` for the unit
+(measured on ZimaOS 1.8.1) and warns on every `systemctl` call for it;
+`sudo systemctl daemon-reload` clears that without restarting the daemon.
 
 ---
 

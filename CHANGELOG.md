@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.8 — unreleased
+
+### Changed
+- The output of a job's last run is kept on disk (`logs/<id>.output.json`, mode 0600) and
+  is still under **Log** after a restart. A system restore ends with a reboot; its output
+  was lost with it before. Measured on ZimaOS 1.8.1: 7 lines before and after a restart
+  of the daemon.
+- Deleting a Backup or System job shows the command that removes its snapshots later
+  (`forget --tag zbackup:<id> --unsafe-allow-remove-all --prune`, with the module's restic
+  and, for a local target, the repository path filled in). A plain `forget --tag … --prune`
+  refuses with "no policy was specified" and removes nothing.
+- README and HOWTO: `sudo systemctl daemon-reload` after `zpkg install` (systemd reported
+  `NeedDaemonReload=yes` for the unit on ZimaOS 1.8.1).
+
 ## 0.3.7 — 2026-12-07
 
 ### Fixed

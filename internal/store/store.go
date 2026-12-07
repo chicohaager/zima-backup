@@ -49,6 +49,9 @@ func (s *Store) settingsPath() string { return filepath.Join(s.base, "settings.j
 func (s *Store) logPath(id string) string {
 	return filepath.Join(s.base, "logs", filepath.Base(id)+".json")
 }
+func (s *Store) outputPath(id string) string {
+	return filepath.Join(s.base, "logs", filepath.Base(id)+".output.json")
+}
 func (s *Store) keyPath(id string) string {
 	return filepath.Join(s.base, "keys", filepath.Base(id)+".json")
 }
@@ -107,7 +110,25 @@ func (s *Store) SaveLogs(id string, logs []model.LogEntry) error {
 func (s *Store) DeleteLogs(id string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if err := removeIfExists(s.outputPath(id)); err != nil {
+		return err
+	}
 	return removeIfExists(s.logPath(id))
+}
+
+// LoadOutput / SaveOutput keep the output of a job's last run, so it is
+// still there after a restart — a system restore ends with a reboot. A
+// missing file leaves v untouched.
+func (s *Store) LoadOutput(id string, v interface{}) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return readJSON(s.outputPath(id), v)
+}
+
+func (s *Store) SaveOutput(id string, v interface{}) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return writeJSONAtomic(s.outputPath(id), v, 0600)
 }
 
 // LoadSecrets / SaveSecrets / DeleteSecrets handle one job's credentials.

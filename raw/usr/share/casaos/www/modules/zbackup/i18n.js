@@ -267,6 +267,7 @@ window.ZBACKUP_I18N = {
 
     'confirm.deleteTitle': 'Delete job?',
     'confirm.deleteText': '"{name}" and its run history will be removed. Existing snapshots and copies on the target stay where they are.',
+    'confirm.deleteForget': 'To remove its snapshots later, run this on the box with the job\'s passphrase:',
 
     'settings.title': 'Settings',
     'settings.telegram': 'Telegram',
@@ -640,6 +641,7 @@ window.ZBACKUP_I18N = {
 
     'confirm.deleteTitle': 'Auftrag löschen?',
     'confirm.deleteText': '„{name}" und sein Verlauf werden entfernt. Vorhandene Sicherungspunkte und Kopien auf dem Ziel bleiben, wo sie sind.',
+    'confirm.deleteForget': 'Um seine Sicherungspunkte später zu entfernen, auf der Box mit der Passphrase des Auftrags ausführen:',
 
     'settings.title': 'Einstellungen',
     'settings.telegram': 'Telegram',
@@ -1013,6 +1015,7 @@ window.ZBACKUP_I18N = {
 
     'confirm.deleteTitle': 'Supprimer la tâche ?',
     'confirm.deleteText': '« {name} » et son historique seront supprimés. Les instantanés et copies existants sur la destination restent en place.',
+    'confirm.deleteForget': 'Pour supprimer ses instantanés plus tard, exécutez ceci sur la box avec la phrase secrète de la tâche :',
 
     'settings.title': 'Paramètres',
     'settings.telegram': 'Telegram',
@@ -1371,6 +1374,7 @@ window.ZBACKUP_I18N = {
     'preview.runNow': 'Ejecutar ahora',
     'confirm.deleteTitle': '¿Eliminar la tarea?',
     'confirm.deleteText': '«{name}» y su historial de ejecuciones se eliminarán. Las instantáneas y copias existentes en el destino se conservan.',
+    'confirm.deleteForget': 'Para eliminar sus instantáneas más tarde, ejecuta esto en el equipo con la frase de contraseña de la tarea:',
     'settings.title': 'Ajustes',
     'settings.telegram': 'Telegram',
     'settings.tgToken': 'Token del bot',
@@ -1741,6 +1745,7 @@ window.ZBACKUP_I18N = {
 
     'confirm.deleteTitle': '删除任务？',
     'confirm.deleteText': '"{name}"及其运行历史将被移除。目标上现有的快照和副本保持不变。',
+    'confirm.deleteForget': '以后如需删除其快照，请在设备上使用该任务的密码短语运行：',
 
     'settings.title': '设置',
     'settings.telegram': 'Telegram',

@@ -38,7 +38,7 @@ import (
 )
 
 const (
-	version     = "0.3.7"
+	version     = "0.3.8"
 	serviceName = "zbackup"
 	binaryPath  = "/usr/bin/zbackupd"
 	dataPath    = "/DATA/AppData/zbackup"
