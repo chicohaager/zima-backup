@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.7 — unreleased
+## 0.3.7 — 2026-12-07
 
 ### Fixed
 - **Restore after reinstalling ZimaOS** (issue #8): a job made for a repository that is already
