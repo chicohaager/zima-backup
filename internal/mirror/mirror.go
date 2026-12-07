@@ -101,7 +101,9 @@ func (r *Runner) Preview(ctx context.Context, job *model.Job, sec store.Secrets)
 // --- rsync ---
 
 var (
-	rsyncPercent = regexp.MustCompile(`^\s*([\d,.]+)\s+(\d{1,3})%\s+([\d.]+)([kMG]?B)/s`)
+	// rsync 3.5 appends a unit even with --no-human-readable ("3000000B 100% 2967232000B/s", measured 2026-12-07 with
+	// 3.5.2); 3.4 (ZimaOS 1.8.1) prints the bare number
+	rsyncPercent = regexp.MustCompile(`^\s*([\d,.]+)\s?B?\s+(\d{1,3})%\s+([\d.]+)\s?([kMG]?B)/s`)
 	rsyncStat    = regexp.MustCompile(`^(Number of files|Number of created files|Number of deleted files|Number of regular files transferred|Total transferred file size): (\d+)(?: \((?:reg: (\d+))?)?`)
 )
 

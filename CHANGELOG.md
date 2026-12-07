@@ -1,8 +1,18 @@
 # Changelog
 
-## 0.3.6 — unreleased
+## 0.3.6 — 2026-12-07
+
+### Security
+- restic 0.20.0 (was 0.19.1): `restore` rejects a snapshot tree in which a symlink and a folder share a
+  name — before, such a tree could make restore write through the symlink outside the restore folder
+  (restic #22180); the System restore runs as root.
+- golang.org/x/net v0.63.0 (was v0.61.0; GO-2026-6866, GO-2026-6860 — govulncheck found them in the
+  module, not in a path the daemon calls).
 
 ### Fixed
+- A sync job's progress bar stayed at 0 with rsync 3.5, which writes a unit after the number even with
+  `--no-human-readable` (`3000000B 100% 2967232000B/s`); both forms are read now. ZimaOS 1.8.1 ships
+  rsync 3.4.3.
 - A symlinked `/DATA/AppData` (moved to another disk) is followed one step to the real folder,
   which is then checked up to `/` (lintux-modkit `v0.1.6`; only a symlink of root is followed); before, it was refused as "not a plain
   directory" (forum thread 9566, Tailscale), and the folder behind a symlinked ancestor was not

@@ -362,7 +362,7 @@ demo jobs and a Playwright run against a box; see the head of each script).
 | Path | Purpose |
 |---|---|
 | `/usr/bin/zbackupd` | the daemon |
-| `/usr/libexec/zbackup/restic` | restic 0.19.1, fetched at build time and checksum-verified |
+| `/usr/libexec/zbackup/restic` | restic 0.20.0, fetched at build time and checksum-verified |
 | `/usr/lib/systemd/system/zbackup.service` | ordered after `zimaos-gateway`, `zimaos-message-bus`, `zimaos-user`; `RequiresMountsFor=/DATA/AppData`; `Restart=always` |
 | `/usr/share/casaos/modules/zbackup.json` | dashboard tile |
 | `/usr/share/casaos/www/modules/zbackup/` | the UI, served by the ZimaOS gateway |

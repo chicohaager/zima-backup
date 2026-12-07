@@ -488,6 +488,11 @@ func TestRsyncProgressLineCarriesBytesAndRate(t *testing.T) {
 	if rsyncRate("3.91", "kB") != 3910 || rsyncRate("0.00", "kB") != 0 {
 		t.Fatal("kB rate")
 	}
+	// rsync 3.5.2 with --no-human-readable (measured 2026-12-07)
+	m = rsyncPercent.FindStringSubmatch("        3000000B 100% 2967232000B/s    0:00:00 (xfr#1, to-chk=0/2)")
+	if m == nil || m[1] != "3000000" || m[2] != "100" || rsyncRate(m[3], m[4]) != 2967232000 {
+		t.Fatalf("rsync 3.5 progress2 parse = %v", m)
+	}
 	if rsyncPercent.MatchString("Number of files: 4 (reg: 2, dir: 2)") {
 		t.Fatal("a stats line must not look like progress")
 	}

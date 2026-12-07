@@ -3,7 +3,7 @@
 # release's SHA256SUMS and place it at <dest>.
 #   tools/fetch-restic.sh <amd64|arm64> <dest> [version]
 set -euo pipefail
-ARCH="${1:?arch}"; DEST="${2:?dest}"; VERSION="${3:-0.19.1}"
+ARCH="${1:?arch}"; DEST="${2:?dest}"; VERSION="${3:-0.20.0}"
 BASE="https://github.com/restic/restic/releases/download/v${VERSION}"
 FILE="restic_${VERSION}_linux_${ARCH}.bz2"
 TMP=$(mktemp -d)
