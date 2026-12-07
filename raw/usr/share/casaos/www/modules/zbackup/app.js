@@ -330,7 +330,8 @@ function resultPill(job) {
 function renderJobs() {
   const list = $('#jobList');
   if (!state.jobs.length) {
-    list.innerHTML = `<div class="empty">${t('jobs.empty')}</div>`;
+    // after a reinstall the list is empty too: the way back to an existing system backup (issue #8)
+    list.innerHTML = `<div class="empty">${t('jobs.empty')}<p>${t('jobs.emptyRestore')}</p><button type="button" id="restoreExistingBtn">${t('act.restoreExisting')}</button></div>`;
     return;
   }
   list.innerHTML = state.jobs.map((job) => {
@@ -380,6 +381,7 @@ function renderJobs() {
 }
 
 async function onJobAction(ev) {
+  if (ev.target.closest('#restoreExistingBtn')) { openRestoreExisting(); return; }
   const btn = ev.target.closest('button[data-act]');
   if (!btn) return;
   const card = btn.closest('.job-card');
@@ -429,7 +431,8 @@ const DEFAULT_JOB = {
 
 function openWizard(job) {
   wiz.editing = job || null;
-  wiz.sources = job ? [...job.sources] : [];
+  wiz.restoreExisting = false;
+  wiz.sources = job ? [...(job.sources || [])] : []; // a system job has none (issue #6)
   wiz.drive = null;
   wiz.generated = '';
   wiz.autoPath = '';
@@ -443,6 +446,19 @@ function openWizard(job) {
   loadSSHKey();
   loadVolumes();
   $('#jobModal').hidden = false;
+}
+
+// openRestoreExisting: a System job for a repository that is already there (a reinstalled box).
+// It is saved without the first run a new job gets — that run would back the fresh box up into
+// the old repository and prune it — and the restore dialog opens on it (issue #8).
+function openRestoreExisting() {
+  openWizard(null);
+  wiz.restoreExisting = true;
+  $('input[name="kind"][value="system"]').checked = true;
+  updateKindFields();
+  $('#advancedBox').open = true;
+  $('#jobSaveBtn').textContent = t('wizard.restoreExistingSave');
+  showJobNotice(t('wizard.restoreExistingHint'), 'info');
 }
 
 function fillWizard(job) {
@@ -737,8 +753,9 @@ function checkWizard(job) {
   return '';
 }
 
-function showJobNotice(text) {
+function showJobNotice(text, kind = 'bad') {
   const n = $('#jobNotice');
+  n.className = `notice ${kind}`;
   n.textContent = text;
   n.hidden = false;
   n.scrollIntoView({ block: 'nearest' });
@@ -851,6 +868,7 @@ async function saveJob() {
     showJobNotice(t('error.source_empty', { name: empty.map(baseName).join(', ') }));
     return;
   }
+  if (wiz.restoreExisting && !job.passphrase) { showJobNotice(t('error.passphrase_existing')); return; }
   if (!wiz.editing && (job.kind === 'backup' || job.kind === 'system') && !job.passphrase) {
     // another backup job already writes here: its repository has its
     // passphrase, a fresh one would only produce "wrong password"
@@ -884,11 +902,13 @@ async function submitJob(job) {
     $('#jobModal').hidden = true;
     wiz.generated = '';
     const isNew = !wiz.editing;
-    if (isNew && (saved.kind === 'backup' || saved.kind === 'system') && saved.enabled) {
+    const restoreExisting = isNew && wiz.restoreExisting;
+    if (isNew && !restoreExisting && (saved.kind === 'backup' || saved.kind === 'system') && saved.enabled) {
       try { await api(`/jobs/${saved.id}/run`, { method: 'POST' }); } catch (err) { showBanner(describeError(err), 'bad'); }
     }
     await loadJobs();
     if (isNew && saved.kind === 'sync') openPreview(saved);
+    if (restoreExisting) openSystemRestore(saved);
   } catch (err) {
     $('#passModal').hidden = true;
     showJobNotice(describeError(err));

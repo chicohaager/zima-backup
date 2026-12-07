@@ -554,3 +554,35 @@ func TestRestoreOfBracketedName(t *testing.T) {
 		t.Fatalf("plain.txt was restored although only a[1].txt was ticked")
 	}
 }
+
+// A job made for a repository another job wrote (ZimaOS reinstalled: the module's folder is
+// gone, the new job has a new id) sees that job's snapshots while it has none of its own;
+// once it has its own, only those (issue #8: "no option to restore from storage").
+func TestNewJobOnAnExistingRepositoryListsItsSnapshots(t *testing.T) {
+	r := newRunner(t)
+	base := t.TempDir()
+	src := filepath.Join(base, "src")
+	writeFile(t, filepath.Join(src, "a.txt"), "old box\n")
+	repo := filepath.Join(base, "target", "repo")
+	_ = os.MkdirAll(filepath.Dir(repo), 0755)
+	sec := store.Secrets{Passphrase: "pw"}
+	old := localJob(src, repo)
+	res := r.Run(context.Background(), old, sec, noProgress)
+	if !res.Success {
+		t.Fatalf("old job: %+v", res)
+	}
+	fresh := localJob(src, repo)
+	fresh.ID = "job2"
+	snaps, err := r.Snapshots(context.Background(), fresh, sec)
+	if err != nil || len(snaps) != 1 || snaps[0].ID != res.SnapshotID {
+		t.Fatalf("new job on the old repository: %+v, %v (want %s)", snaps, err, res.SnapshotID)
+	}
+	own := r.Run(context.Background(), fresh, sec, noProgress)
+	if !own.Success {
+		t.Fatalf("new job's own run: %+v", own)
+	}
+	snaps, err = r.Snapshots(context.Background(), fresh, sec)
+	if err != nil || len(snaps) != 1 || snaps[0].ID != own.SnapshotID {
+		t.Fatalf("with a snapshot of its own the job lists only that: %+v, %v", snaps, err)
+	}
+}

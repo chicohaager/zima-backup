@@ -426,6 +426,9 @@ func TestApplyOnAFreshBoxComposesTheStoreApps(t *testing.T) {
 	l := fakeDisk(t)
 	root := snapshotRoot(t, l, "v1.7.1")
 	cmd := applyCmd(t, l)
+	if err := os.Symlink("../usr/share/zoneinfo/Europe/Berlin", l.Path("/etc/localtime")); err != nil {
+		t.Fatal(err)
+	}
 	cmd.table["docker"] = func(dir string, args []string) ([]byte, error) {
 		if args[0] == "ps" {
 			return []byte(""), nil
@@ -435,6 +438,12 @@ func TestApplyOnAFreshBoxComposesTheStoreApps(t *testing.T) {
 		}
 		return nil, nil
 	}
+	cmd.table["env"] = func(dir string, args []string) ([]byte, error) {
+		for len(args) > 0 && strings.Contains(args[0], "=") {
+			args = args[1:]
+		}
+		return cmd.table[args[0]](dir, args[1:])
+	}
 	rep, err := Apply(context.Background(), l, cmd, func(string) {}, root, Options{ModuleDir: filepath.Join(AppDataDir, "zbackup")})
 	if err != nil {
 		t.Fatal(err)
@@ -442,8 +451,10 @@ func TestApplyOnAFreshBoxComposesTheStoreApps(t *testing.T) {
 	if strings.Join(rep.AppsStarted, ",") != "dozzle" || strings.Join(rep.AppsFailed, ",") != "paperless" || rep.ContainersRestarted != 0 {
 		t.Fatalf("apps started %v failed %v restarted %d", rep.AppsStarted, rep.AppsFailed, rep.ContainersRestarted)
 	}
-	if got := cmd.called("docker compose up -d @" + l.Path(CasaOSDir+"/apps/dozzle")); len(got) != 1 {
-		t.Fatalf("dozzle must come up from casaos/apps: %v", cmd.called("docker compose"))
+	// with the environment ZimaOS gives an app: a store compose mounts /DATA/AppData/$AppID (issue #7)
+	want := "env AppID=dozzle PUID=1000 PGID=1000 DefaultUserName=admin DefaultPassword=casaos TZ=Europe/Berlin docker compose up -d @" + l.Path(CasaOSDir+"/apps/dozzle")
+	if got := cmd.called(want); len(got) != 1 {
+		t.Fatalf("dozzle must come up from casaos/apps with AppID set:\n got %v\nwant %s", cmd.called("env"), want)
 	}
 	if len(cmd.called("docker start")) != 0 || len(cmd.called("docker stop")) != 0 {
 		t.Fatalf("nothing to start or stop on a fresh box: %v", cmd.calls)

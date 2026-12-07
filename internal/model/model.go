@@ -3,7 +3,11 @@
 // the API package, execution in the engine.
 package model
 
-import "github.com/chicohaager/lintux-modkit/notify"
+import (
+	"encoding/json"
+
+	"github.com/chicohaager/lintux-modkit/notify"
+)
 
 // Job kinds.
 const (
@@ -206,4 +210,15 @@ type Settings struct {
 	// shell language only in the browser — measured on the second test NAS: no language
 	// key in user.db or zimaos.db).
 	UILang string `json:"ui_lang,omitempty"`
+}
+
+// MarshalJSON writes sources as [] when there are none. A system job keeps none (the
+// runner decides them at run time), and `null` made the UI's edit dialog throw
+// "job.sources is not iterable" (issue #6).
+func (j Job) MarshalJSON() ([]byte, error) {
+	type plain Job // no methods: no recursion
+	if j.Sources == nil {
+		j.Sources = []string{}
+	}
+	return json.Marshal(plain(j))
 }

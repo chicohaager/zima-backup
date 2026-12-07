@@ -256,7 +256,8 @@ func Apply(ctx context.Context, l Layout, run Commander, log func(string), root 
 			if _, err := os.Stat(filepath.Join(dir, "docker-compose.yml")); err != nil {
 				continue
 			}
-			if out, err := run.RunIn(ctx, dir, "docker", "compose", "up", "-d"); err != nil {
+			args := append(composeEnv(l, app), "docker", "compose", "up", "-d")
+			if out, err := run.RunIn(ctx, dir, "env", args...); err != nil {
 				rep.AppsFailed = append(rep.AppsFailed, app)
 				step("app %s: compose up failed: %s", app, short(err, out))
 				continue
@@ -459,4 +460,31 @@ func composeProjects(ctx context.Context, run Commander) map[string]string {
 		}
 	}
 	return m
+}
+
+// composeEnv is what ZimaOS's app management puts into the environment when it brings an
+// app up (CasaOS-AppManagement LoadComposeAppFromConfigFile: AppID, then
+// baseInterpolationMap). Store compose files say `source: /DATA/AppData/$AppID`
+// (Portainer, Tailscale in CasaOS-AppStore); a plain `docker compose up` left $AppID
+// empty and mounted the whole of /DATA/AppData into the app (issue #7).
+func composeEnv(l Layout, app string) []string {
+	return []string{
+		"AppID=" + app,
+		"PUID=1000", "PGID=1000", // common.DefaultPUID/DefaultPGID
+		"DefaultUserName=admin", "DefaultPassword=casaos", // common.DefaultUserName/DefaultPassword
+		"TZ=" + timeZone(l),
+	}
+}
+
+// timeZone is the zone /etc/localtime links to ("Europe/Berlin"), as ZimaOS reads it;
+// "" when it is no link into a zoneinfo tree.
+func timeZone(l Layout) string {
+	target, err := os.Readlink(l.Path("/etc/localtime"))
+	if err != nil {
+		return ""
+	}
+	if _, zone, ok := strings.Cut(target, "zoneinfo/"); ok {
+		return zone
+	}
+	return ""
 }

@@ -14,8 +14,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
       - run: tools/fetch-restic.sh amd64 raw/usr/libexec/zbackup/restic
@@ -31,11 +31,11 @@ jobs:
       matrix:
         arch: [amd64, arm64]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: chicohaager/lintux-modkit
           # pinned: a release builds from a known packaging script, not from whatever main is
@@ -50,7 +50,7 @@ jobs:
       - run: tools/check-reproducible.sh ${{ matrix.arch }}
         env:
           LINTUX_MODKIT: .lintux-modkit
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: zbackup-${{ matrix.arch }}
           path: |
@@ -62,13 +62,13 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
       - name: zbackup.raw is the name zpkg accepts (must match extension-release.zbackup)
         run: cp dist/zbackup-amd64.raw dist/zbackup.raw && (cd dist && sha256sum zbackup.raw > zbackup.raw.sha256)
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           files: dist/*
           generate_release_notes: true

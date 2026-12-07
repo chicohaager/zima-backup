@@ -198,6 +198,15 @@ func (r *Runner) Snapshots(ctx context.Context, job *model.Job, sec store.Secret
 	if !res.Success {
 		return nil, errors.New(res.Message)
 	}
+	if strings.TrimSpace(string(out)) == "[]" {
+		// A job made for a repository that is already there (ZimaOS reinstalled, the module's
+		// folder gone) has a new id, so its tag matches nothing; then every snapshot of the
+		// repository is listed, as Backrest's repository view does — otherwise there is nothing
+		// to restore (issue #8). Retention still forgets only the job's own tag.
+		if out, res = rc.capture(ctx, []string{"snapshots", "--json"}); !res.Success {
+			return nil, errors.New(res.Message)
+		}
+	}
 	var raw []struct {
 		ID      string   `json:"id"`
 		Short   string   `json:"short_id"`

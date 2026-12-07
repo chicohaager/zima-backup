@@ -421,6 +421,9 @@ func TestSystemJobsValidationAndRoutes(t *testing.T) {
 	if status != 201 {
 		t.Fatalf("create system job: %d %s", status, raw)
 	}
+	if !bytes.Contains(raw, []byte(`"sources":[]`)) { // null broke the edit dialog (issue #6)
+		t.Fatalf("system job must answer sources as []: %s", raw)
+	}
 	var created model.Job
 	_ = json.Unmarshal(raw, &created)
 	if len(created.Sources) != 0 || !created.IncludeData || created.Kind != model.KindSystem {

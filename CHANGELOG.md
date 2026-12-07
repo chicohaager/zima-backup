@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.3.7 — unreleased
+
+### Fixed
+- **Restore after reinstalling ZimaOS** (issue #8): a job made for a repository that is already
+  there has a new id, so its tag (`zbackup:<id>`) matched no snapshot and there was nothing to
+  restore. A job without snapshots of its own now lists every snapshot of its repository; once it
+  has its own, only those. Retention still forgets only its own tag. The documented bare-metal
+  way (HOWTO §10) did not work before this.
+- An empty job list offers **Restore an existing system backup**: a System job for the folder that
+  holds the backup, with its passphrase (required, none is generated), saved **without** the first
+  run a new job gets — that run would back the fresh box up into the old repository and prune it —
+  and the restore dialog opens on it. Measured on ZimaOS 1.8.1: snapshot listed, plan shown,
+  restore `system_restored`, a marker file in AppData came back.
+- **Apps brought back on a fresh box mount their own folder** (issue #7): the restore ran
+  `docker compose up -d` without the environment ZimaOS gives an app, so `$AppID` in
+  `source: /DATA/AppData/$AppID` (Portainer, Tailscale in the app store) was empty and the app
+  got the whole of `/DATA/AppData`. It now sets `AppID`, `PUID`, `PGID`, `TZ`,
+  `DefaultUserName` and `DefaultPassword` as ZimaOS's app management does (measured with
+  docker compose 2.32.4 on ZimaOS 1.8.1: `/DATA/AppData/data` before, `/DATA/AppData/<app>/data`
+  after).
+- Editing a System job failed with `job.sources is not iterable` (issue #6): the API sent
+  `"sources": null`; it sends `[]` now, and the dialog also copes with `null`.
+
+### Changed
+- CI actions on their Node 24 releases (checkout v7, setup-go v7, upload-artifact v7,
+  download-artifact v8, action-gh-release v3).
+
 ## 0.3.6 — 2026-12-07
 
 ### Security

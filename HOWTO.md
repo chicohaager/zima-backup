@@ -407,13 +407,18 @@ the button stays locked until you tick **Restore anyway (other ZimaOS
 version)**.
 
 **Bare metal — a new box, or a wiped one.** Install the same ZimaOS
-version from IceWhale's installer, install this module, create a System
-job that points at the drive with the repository and carries the same
-passphrase, then **Restore system** on it. A box with no containers yet
+version from IceWhale's installer and install this module. The empty job
+list offers **Restore an existing system backup**: pick the drive and
+folder with the repository, enter its passphrase under *Advanced* and
+press **Continue to restore** — the job is saved without running (a run
+would back the empty box up into your repository) and the restore dialog
+opens with the snapshots of the old box. A box with no containers yet
 brings every app up from its compose file, which is what puts the tiles
-back. Measured end to end on a fresh ZimaOS 1.7.1 in a VM: app, tile and
-data were gone, the restore took 30 s, and after the reboot all three
-were there again.
+back. Measured: on a fresh ZimaOS 1.7.1 in a VM (app, tile and data
+deleted, the module's job kept) the restore took 30 s and after the
+reboot all three were back; the button above on ZimaOS 1.8.1 (a second
+job for an existing repository): snapshots listed, restore completed,
+a file in AppData came back.
 
 ---
 
