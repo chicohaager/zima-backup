@@ -1,5 +1,6 @@
 {
   "name": "zbackup",
+  "version": "v0.3.8",
   "ui": {
     "name": "zbackup",
     "title": { "en_us": "Sync & Backup", "de_de": "Sync & Backup", "fr_fr": "Sync & Sauvegarde", "es_es": "Sync & Backup", "zh_cn": "同步与备份" },

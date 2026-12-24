@@ -22,6 +22,11 @@ VERSION=$(sed -n 's/^\s*version\s*=\s*"\(.*\)".*/\1/p' cmd/zbackupd/main.go)
 OUT="zbackup-${ARCH}.raw"
 
 echo "zbackup v${VERSION} linux/${ARCH}"
+# The manifest carries the version too; ZimaOS reads it there. Kept in step like the frontend's ?v=.
+MANIFEST=raw/usr/share/casaos/modules/zbackup.json
+sed -i -E "s/^(  \"version\": \")[^\"]*\"/\1v${VERSION}\"/" "$MANIFEST"
+grep -q "^  \"version\": \"v${VERSION}\",\$" "$MANIFEST" \
+  || { echo "$MANIFEST has no \"version\": \"v$VERSION\" line" >&2; exit 1; }
 python3 tools/check-i18n.py
 # cache-buster: the shell caches module assets aggressively, the version pins them
 sed -i -E "s/(styles\.css|app\.js|i18n\.js|wordlist\.js)\?v=[0-9A-Za-z.-]+/\1?v=${VERSION}/g" raw/usr/share/casaos/www/modules/zbackup/index.html
